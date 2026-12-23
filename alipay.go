@@ -272,7 +272,9 @@ func (c *Client) postFormData(method string, param Param, result interface{}) (e
 	if _, err = io.Copy(part, body); err != nil {
 		return
 	}
-	_ = writer.WriteField("scene", c.scene)
+	if c.scene != "" {
+		_ = writer.WriteField("scene", c.scene)
+	}
 	_ = writer.Close()
 	// 判断参数是否为空
 	values, err := c.URLValues(param)

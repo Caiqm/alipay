@@ -133,3 +133,50 @@ func TestClient_OrderPush(t *testing.T) {
 	t.Logf("%v", rsp)
 }
 ```
+
+## 支付宝消费者投诉（RiskGO）
+
+| 接口 | 方法 | API 名称 |
+| --- | --- | --- |
+| 处理消费者投诉接口 | `SecurityRiskComplaintProcessFinish` | `alipay.security.risk.complaint.process.finish` |
+| 投诉处理附件图片上传接口 | `SecurityRiskComplaintFileUpload` | `alipay.security.risk.complaint.file.upload` |
+| 查询消费者投诉详情接口 | `SecurityRiskComplaintInfoQuery` | `alipay.security.risk.complaint.info.query` |
+| 查询消费者投诉列表接口 | `SecurityRiskComplaintInfoBatchQuery` | `alipay.security.risk.complaint.info.batchquery` |
+| 商户投诉留言接口 | `SecurityRiskComplaintReplySend` | `alipay.security.risk.complaint.reply.send` |
+| 商户交易投诉通知接口（异步消息） | `SecurityRiskComplaintsMerchantsNotify` | `alipay.security.risk.complaints.merchants.notify` |
+
+```go
+// 1. 查询投诉列表
+var listParam = SecurityRiskComplaintInfoBatchQuery{}
+listParam.CurrentPageNum = 1
+listParam.PageSize = 10
+listParam.GmtComplaintStart = "2026-12-01 00:00:00"
+listParam.GmtComplaintEnd = "2026-12-23 23:59:59"
+listParam.StatusList = []string{"WAIT_PROCESS", "PROCESSING"}
+list, err := client.SecurityRiskComplaintInfoBatchQuery(listParam)
+
+// 2. 查询投诉详情（使用列表返回的 id）
+var queryParam = SecurityRiskComplaintInfoQuery{}
+queryParam.ComplainId = list.ComplaintList[0].Id
+detail, err := client.SecurityRiskComplaintInfoQuery(queryParam)
+
+// 3. 上传处理投诉的附件图片（先通过客户端选项指定文件）
+client.LoadOptionFunc(WithFileInformation("proof.jpg", "/path/to/proof.jpg", false))
+uploadRsp, err := client.SecurityRiskComplaintFileUpload(SecurityRiskComplaintFileUpload{})
+
+// 4. 处理消费者投诉
+var finishParam = SecurityRiskComplaintProcessFinish{}
+finishParam.IdList = []int64{detail.Id}
+finishParam.ProcessCode = "CONSENSUS_WITH_CLIENT"
+finishParam.Remark = "已联系用户并协商一致"
+finishParam.ImgFileList = []SecurityRiskComplaintProcessImgFile{
+	{ImgUrl: uploadRsp.FileUrl, ImgUrlKey: uploadRsp.FileKey},
+}
+finishRsp, err := client.SecurityRiskComplaintProcessFinish(finishParam)
+
+// 5. 商户投诉留言
+var replyParam = SecurityRiskComplaintReplySend{}
+replyParam.RecordId = detail.Id
+replyParam.ReplyContent = "已安排退款，请留意到账通知"
+replyRsp, err := client.SecurityRiskComplaintReplySend(replyParam)
+```
