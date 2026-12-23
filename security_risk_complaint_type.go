@@ -28,7 +28,7 @@ type SecurityRiskComplaintInfo struct {
 // SecurityRiskComplaintTradeInfo 投诉单涉及的交易信息
 type SecurityRiskComplaintTradeInfo struct {
 	Id                int64  `json:"id"`                  // 交易信息表主键id
-	ComplaintRecordId int64  `json:"complaint_record_id"` // 投诉主表id
+	ComplaintRecordId string `json:"complaint_record_id"` // 投诉主表id
 	TradeNo           string `json:"trade_no"`            // 支付宝交易单号
 	OutNo             string `json:"out_no"`              // 商家订单号
 	GmtTrade          string `json:"gmt_trade"`           // 交易时间
