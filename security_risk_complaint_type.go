@@ -83,7 +83,7 @@ type SecurityRiskComplaintInfoBatchQueryRsp struct {
 type SecurityRiskComplaintInfoQuery struct {
 	AuxParam
 	AppAuthToken string `json:"-"`           // 可选
-	ComplainId   int64  `json:"complain_id"` // 必选 投诉主表主键id（查询列表返回的 id，非 task_id）
+	ComplainId   string `json:"complain_id"` // 必选 投诉主表主键id（查询列表返回的 id，非 task_id）
 }
 
 func (s SecurityRiskComplaintInfoQuery) APIName() string {
